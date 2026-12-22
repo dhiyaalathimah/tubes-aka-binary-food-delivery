@@ -88,3 +88,28 @@ func CetakJarak(daftar []Order, contoh int) {
 	fmt.Printf("Terbesar : %.3f km\n", terbesar)
 	fmt.Printf("Rata-rata: %.2f km\n", total/float64(len(daftar)))
 }
+
+// CetakUrut menampilkan order terdekat dan terjauh setelah diurutkan
+func CetakUrut(urut []Order, contoh int) {
+	fmt.Println()
+	fmt.Println("===== HASIL PENGURUTAN (MERGE SORT) =====")
+	fmt.Println("Jumlah data  :", len(urut))
+	fmt.Println("Sudah urut?  :", SudahUrut(urut))
+	fmt.Println()
+
+	fmt.Printf("%d order terdekat:\n", contoh)
+	for i := 0; i < contoh && i < len(urut); i++ {
+		fmt.Printf("%-6s | %.3f km\n", urut[i].ID, urut[i].Jarak)
+	}
+
+	awal := len(urut) - contoh
+	if awal < 0 {
+		awal = 0
+	}
+
+	fmt.Println()
+	fmt.Printf("%d order terjauh:\n", contoh)
+	for i := awal; i < len(urut); i++ {
+		fmt.Printf("%-6s | %.3f km\n", urut[i].ID, urut[i].Jarak)
+	}
+}

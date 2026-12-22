@@ -9,4 +9,7 @@ func main() {
 
 	IsiJarak(daftar)
 	CetakJarak(daftar, 5)
+
+	mergeSort(daftar, 0, len(daftar)-1)
+	CetakUrut(daftar, 5)
 }
