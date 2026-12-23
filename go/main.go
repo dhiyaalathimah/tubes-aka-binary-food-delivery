@@ -1,15 +1,15 @@
 package main
 
+import "fmt"
+
 func main() {
 	baris := BacaBaris("../Data/Food_Time_new.csv")
 	daftar, buang := BuatDaftarOrder(baris)
-
-	CetakLaporanData(len(daftar), buang, 5)
-	CetakContohValid(daftar, 5)
+	if len(daftar) == 0 {
+		fmt.Println("tidak ada data, cek lokasi file CSV")
+		return
+	}
 
 	IsiJarak(daftar)
-	CetakJarak(daftar, 5)
-
-	mergeSort(daftar, 0, len(daftar)-1)
-	CetakUrut(daftar, 5)
+	JalankanMenu(daftar, buang)
 }
