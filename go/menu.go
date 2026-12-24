@@ -72,7 +72,9 @@ func menuBenchmark(daftar []Order) {
 	fmt.Println("Mengukur, tunggu sebentar...")
 	hasil := Benchmark(daftar, ukuran)
 	CetakTabelWaktu(hasil)
-	CetakGrafik(hasil)
+	CetakGrafik(hasil, "BEST CASE", 1)
+	CetakGrafik(hasil, "AVERAGE CASE", 2)
+	CetakGrafik(hasil, "WORST CASE", 3)
 	SimpanCSV("hasil_benchmark.csv", hasil)
 }
 
