@@ -46,14 +46,6 @@ func DataUrut(daftar []Order, n int) []Order {
 
 // ---- pembungkus: supaya semua pencarian punya bentuk sama (T, x, y) -> int ----
 
-func persisIter(T []Order, x, y float64) int {
-	return cariPersisIteratif(T, x)
-}
-
-func persisRek(T []Order, x, y float64) int {
-	return cariPersisRekursif(T, x, 0, len(T)-1)
-}
-
 func rentangIter(T []Order, x, y float64) int {
 	awal, akhir := CariIteratif(T, x, y)
 	return awal + akhir
@@ -134,28 +126,25 @@ func ukur(cari func([]Order, float64, float64) int, T []Order, xs, ys []float64)
 // Benchmark mengukur kedua algoritma pada berbagai ukuran input dan skenario
 func Benchmark(daftar []Order, ukuran []int) []HasilUkur {
 	var hasil []HasilUkur
-	var best, worst, avg, rbawah, ratas []float64
 
-	r := rand.New(rand.NewSource(42)) // seed tetap supaya hasil bisa diulang
+	r := rand.New(rand.NewSource(42))
 
 	for _, n := range ukuran {
 		T := DataUrut(daftar, n)
 
-		best = targetSama(T[(len(T)-1)/2].Jarak)  // elemen tengah: ketemu di langkah pertama
-		worst = targetSama(T[len(T)-1].Jarak + 1) // pasti tidak ada di data
-		avg = targetAcak(T, r)
-		rbawah, ratas = rentangAcak(T, r)
+		tengah := targetSama(T[(n-1)/2].Jarak) // best: min = max = jarak tengah
+		awal := targetSama(T[0].Jarak)         // worst: dari terkecil
+		akhir := targetSama(T[n-1].Jarak)      // sampai terbesar
+		bawah, atas := rentangAcak(T, r)       // average: rentang acak
 
 		hasil = append(hasil, HasilUkur{
-			N:           n,
-			BestIter:    ukur(persisIter, T, best, best),
-			BestRek:     ukur(persisRek, T, best, best),
-			AvgIter:     ukur(persisIter, T, avg, avg),
-			AvgRek:      ukur(persisRek, T, avg, avg),
-			WorstIter:   ukur(persisIter, T, worst, worst),
-			WorstRek:    ukur(persisRek, T, worst, worst),
-			RentangIter: ukur(rentangIter, T, rbawah, ratas),
-			RentangRek:  ukur(rentangRek, T, rbawah, ratas),
+			N:         n,
+			BestIter:  ukur(rentangIter, T, tengah, tengah),
+			BestRek:   ukur(rentangRek, T, tengah, tengah),
+			AvgIter:   ukur(rentangIter, T, bawah, atas),
+			AvgRek:    ukur(rentangRek, T, bawah, atas),
+			WorstIter: ukur(rentangIter, T, awal, akhir),
+			WorstRek:  ukur(rentangRek, T, awal, akhir),
 		})
 	}
 	return hasil
@@ -169,10 +158,7 @@ func ambilWaktu(h HasilUkur, kasus int) (float64, float64) {
 	if kasus == 2 {
 		return h.AvgIter, h.AvgRek
 	}
-	if kasus == 3 {
-		return h.WorstIter, h.WorstRek
-	}
-	return h.RentangIter, h.RentangRek
+	return h.WorstIter, h.WorstRek
 }
 
 // cetakBlok mencetak satu tabel untuk satu kasus
@@ -195,10 +181,9 @@ func cetakBlok(judul string, hasil []HasilUkur, kasus int) {
 
 // CetakTabelWaktu menampilkan perbandingan running time untuk semua skenario
 func CetakTabelWaktu(hasil []HasilUkur) {
-	cetakBlok("BEST CASE (cari 1 order, target di tengah data)", hasil, 1)
-	cetakBlok("AVERAGE CASE (cari 1 order, target acak di data)", hasil, 2)
-	cetakBlok("WORST CASE (cari 1 order, target tidak ada)", hasil, 3)
-	cetakBlok("PENCARIAN RENTANG ACAK (CariIteratif vs CariRekursif)", hasil, 4)
+	cetakBlok("BEST CASE (rentang sempit di tengah data)", hasil, 1)
+	cetakBlok("AVERAGE CASE (rentang acak)", hasil, 2)
+	cetakBlok("WORST CASE (rentang selebar seluruh data)", hasil, 3)
 }
 
 // CetakGrafik menggambar grafik batang di terminal untuk satu kasus
@@ -226,11 +211,11 @@ func CetakGrafik(hasil []HasilUkur, judul string, kasus int) {
 
 // SimpanCSV menyimpan hasil supaya bisa dibuat grafik garis untuk laporan
 func SimpanCSV(path string, hasil []HasilUkur) {
-	teks := "n,best_iter_ns,best_rek_ns,avg_iter_ns,avg_rek_ns,worst_iter_ns,worst_rek_ns,rentang_iter_ns,rentang_rek_ns\n"
+	teks := "n,best_iter_ns,best_rek_ns,avg_iter_ns,avg_rek_ns,worst_iter_ns,worst_rek_ns\n"
 	for _, h := range hasil {
-		teks += fmt.Sprintf("%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n",
+		teks += fmt.Sprintf("%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n",
 			h.N, h.BestIter, h.BestRek, h.AvgIter, h.AvgRek,
-			h.WorstIter, h.WorstRek, h.RentangIter, h.RentangRek)
+			h.WorstIter, h.WorstRek)
 	}
 	if err := os.WriteFile(path, []byte(teks), 0644); err != nil {
 		fmt.Println("gagal simpan CSV:", err)

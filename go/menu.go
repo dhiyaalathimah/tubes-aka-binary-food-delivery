@@ -78,6 +78,7 @@ func menuBenchmark(daftar []Order) {
 	CetakGrafik(hasil, "BEST CASE", 1)
 	CetakGrafik(hasil, "AVERAGE CASE", 2)
 	CetakGrafik(hasil, "WORST CASE", 3)
+	CetakGrafik(hasil, "PENCARIAN RENTANG", 4)
 	SimpanCSV("hasil_benchmark.csv", hasil)
 	SimpanSemuaGrafik(hasil)
 }

@@ -296,12 +296,11 @@ func SimpanGrafikPNG(path, judul string, hasil []HasilUkur, kasus int) error {
 	return png.Encode(f, c.kecilkan())
 }
 
-// SimpanSemuaGrafik membuat 3 file PNG: best, average, worst
 func SimpanSemuaGrafik(hasil []HasilUkur) {
 	judul := []string{
-		"BEST CASE: CARI 1 ORDER, TARGET DI TENGAH DATA",
-		"AVERAGE CASE: CARI 1 ORDER, TARGET ACAK DI DATA",
-		"WORST CASE: CARI 1 ORDER, TARGET TIDAK ADA",
+		"BEST CASE: RENTANG SEMPIT DI TENGAH DATA",
+		"AVERAGE CASE: RENTANG ACAK",
+		"WORST CASE: RENTANG SELEBAR SELURUH DATA",
 	}
 	nama := []string{"grafik_best.png", "grafik_average.png", "grafik_worst.png"}
 
