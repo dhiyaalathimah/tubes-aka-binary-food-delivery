@@ -8,8 +8,11 @@ import (
 	"time"
 )
 
-// Satu pencarian terlalu cepat untuk diukur, jadi diulang lalu dirata-rata
-const ulangan = 1000000
+// Satu pencarian terlalu cepat untuk diukur, jadi diulang terus selama waktuMinimal,
+// lalu total waktunya dibagi jumlah pengulangan. (Jam komputer, terutama di Windows,
+// kasar: kalau pengukuran terlalu singkat, hasilnya bisa 0 atau loncat-loncat.)
+const waktuMinimal = 100 * time.Millisecond
+const blok = 102400 // jumlah pencarian per blok sebelum jam dicek (kelipatan jumlahTarget)
 const percobaan = 5
 
 // jumlahTarget = banyaknya target yang dipakai bergantian (harus pangkat 2)
@@ -108,15 +111,19 @@ func rentangAcak(T []Order, r *rand.Rand) ([]float64, []float64) {
 
 // ukur menghitung waktu rata-rata satu pencarian; diambil yang tercepat dari beberapa percobaan
 func ukur(cari func([]Order, float64, float64) int, T []Order, xs, ys []float64) float64 {
-	var i, p int
+	var i, p, total int
 	var terbaik, waktu float64
 
 	for p = 0; p < percobaan; p++ {
+		total = 0
 		mulai := time.Now()
-		for i = 0; i < ulangan; i++ {
-			sink += cari(T, xs[i&(jumlahTarget-1)], ys[i&(jumlahTarget-1)])
+		for time.Since(mulai) < waktuMinimal {
+			for i = 0; i < blok; i++ {
+				sink += cari(T, xs[i&(jumlahTarget-1)], ys[i&(jumlahTarget-1)])
+			}
+			total += blok
 		}
-		waktu = float64(time.Since(mulai).Nanoseconds()) / ulangan
+		waktu = float64(time.Since(mulai).Nanoseconds()) / float64(total)
 		if p == 0 || waktu < terbaik {
 			terbaik = waktu
 		}
@@ -230,4 +237,34 @@ func SimpanCSV(path string, hasil []HasilUkur) {
 		return
 	}
 	fmt.Println("\nHasil disimpan ke", path)
+}
+
+// UkurRentang mengukur waktu rata-rata (ns) satu pencarian rentang pada data T.
+// pilih: 1 = iteratif, 2 = rekursif. Diulang selama 50 ms per percobaan, 5 percobaan,
+// lalu diambil yang tercepat (sama seperti benchmark menu 3).
+func UkurRentang(T []Order, min, max float64, pilih int) float64 {
+	var i, p, total int
+	var terbaik, waktu float64
+
+	cari := CariIteratif
+	if pilih == 2 {
+		cari = CariRekursif
+	}
+
+	for p = 0; p < 5; p++ {
+		total = 0
+		mulai := time.Now()
+		for time.Since(mulai) < 50*time.Millisecond {
+			for i = 0; i < 10000; i++ {
+				awal, akhir := cari(T, min, max)
+				sink += awal + akhir
+			}
+			total += 10000
+		}
+		waktu = float64(time.Since(mulai).Nanoseconds()) / float64(total)
+		if p == 0 || waktu < terbaik {
+			terbaik = waktu
+		}
+	}
+	return terbaik
 }

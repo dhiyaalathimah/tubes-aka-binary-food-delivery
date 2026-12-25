@@ -48,13 +48,16 @@ func menuCari(daftar []Order) {
 		awal, akhir = CariRekursif(T, min, max)
 	}
 
-	fmt.Printf("\nDitemukan %d order pada rentang %.3f - %.3f km\n", akhir-awal, min, max)
+	fmt.Printf("\nDitemukan %d order pada rentang %.2f - %.2f km\n", akhir-awal, min, max)
 	for i := awal; i < akhir && i < awal+10; i++ {
-		fmt.Printf("%-6s | %.3f km\n", T[i].ID, T[i].Jarak)
+		fmt.Printf("%-6s | %.2f km\n", T[i].ID, T[i].Jarak)
 	}
 	if akhir-awal > 10 {
 		fmt.Printf("... dan %d order lainnya\n", akhir-awal-10)
 	}
+
+	fmt.Printf("\nWaktu pencarian: %.1f ns (rata-rata satu pencarian, data %d order)\n",
+		UkurRentang(T, min, max, pilih), n)
 }
 
 // menuBenchmark: tabel dan grafik iteratif vs rekursif
@@ -76,6 +79,7 @@ func menuBenchmark(daftar []Order) {
 	CetakGrafik(hasil, "AVERAGE CASE", 2)
 	CetakGrafik(hasil, "WORST CASE", 3)
 	SimpanCSV("hasil_benchmark.csv", hasil)
+	SimpanSemuaGrafik(hasil)
 }
 
 // JalankanMenu adalah antarmuka utama aplikasi
