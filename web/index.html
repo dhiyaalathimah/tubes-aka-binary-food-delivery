@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binary Search Order Food Delivery</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1 class="h2 fw-bold mb-1">Binary Search Order Food Delivery 🛵</h1>
+      <p class="byline mb-2">by Adel &amp; Dhiyaa Hebat</p>
+      <p class="mb-0 opacity-75">Perbandingan algoritma iteratif dan rekursif untuk mencari order berdasarkan rentang jarak</p>
+    </div>
+  </header>
+
+    <main class="container py-4">
+  <div id="status" class="alert alert-secondary">Membaca data...</div>
+
+  <div id="beranda" class="halaman row g-3 justify-content-center">
+    <div class="col-md-4">
+      <button type="button" class="menu-kartu" onclick="buka('laporan')">
+        <span class="ikon">📦</span><strong>1. Laporan Data</strong>
+        <small>Hasil pembersihan data order</small>
+      </button>
+    </div>
+    <div class="col-md-4">
+      <button type="button" class="menu-kartu" onclick="buka('cari')">
+        <span class="ikon">🛵</span><strong>2. Cari Order</strong>
+        <small>Berdasarkan rentang jarak antar</small>
+      </button>
+    </div>
+    <div class="col-md-4">
+      <button type="button" class="menu-kartu" onclick="buka('bandingkan')">
+        <span class="ikon">⏱️</span><strong>3. Bandingkan Waktu</strong>
+        <small>Iteratif vs rekursif</small>
+      </button>
+    </div>
+  </div>
+
+      <!-- Menu 1: Laporan Data -->
+    <div class="halaman d-none" id="laporan">
+        <button type="button" class="btn btn-sm btn-outline-tema mb-3" onclick="buka('beranda')">← Menu utama</button>
+        <div id="isi-laporan"></div>
+    </div>
+
+      <!-- Menu 2: Cari Order -->
+    <div class="halaman d-none" id="cari">
+        <button type="button" class="btn btn-sm btn-outline-tema mb-3" onclick="buka('beranda')">← Menu utama</button>
+        <div class="card kartu">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Cari order berdasarkan rentang jarak</h2>
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label" for="cari-algo">Algoritma</label>
+                <select id="cari-algo" class="form-select">
+                  <option value="1">Iteratif</option>
+                  <option value="2">Rekursif</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="cari-n">Input size <span id="cari-n-info" class="text-secondary small"></span></label>
+                <input type="number" id="cari-n" class="form-control" min="1" value="1000">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="cari-min">Jarak minimum (km)</label>
+                <input type="text" inputmode="decimal" id="cari-min" class="form-control" value="2">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label" for="cari-max">Jarak maksimum (km)</label>
+                <input type="text" inputmode="decimal" id="cari-max" class="form-control" value="20">
+              </div>
+            </div>
+            <button id="btn-cari" class="btn btn-tema mt-3" disabled>Cari order</button>
+          </div>
+        </div>
+        <div id="hasil-cari" class="mt-4"></div>
+      </div>
+
+      <!-- Menu 3: Bandingkan Waktu -->
+      <div class="halaman d-none" id="bandingkan">
+        <button type="button" class="btn btn-sm btn-outline-tema mb-3" onclick="buka('beranda')">← Menu utama</button>
+        <div class="card kartu">
+            <div class="card-body">
+            <h2 class="h5 mb-3">Bandingkan running time iteratif vs rekursif</h2>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-4">
+                <label class="form-label" for="bench-n">Input size maksimum <span id="bench-n-info" class="text-secondary small"></span></label>
+                <input type="number" id="bench-n" class="form-control" min="1" value="1000">
+              </div>
+              <div class="col-md-8">
+                <button id="btn-bench" class="btn btn-tema" disabled>Mulai pengukuran</button>
+                <button id="btn-csv" class="btn btn-outline-secondary" disabled>Unduh CSV</button>
+              </div>
+            </div>
+            <div id="bench-progress" class="progress mt-3 d-none" style="height: 22px;">
+              <div id="bench-bar" class="progress-bar bar-tema" style="width: 0%;">0%</div>
+            </div>
+            <p class="text-secondary small mt-3 mb-0">
+              Best = rentang sempit di tengah data, Average = rentang acak, Worst = rentang seluruh data.
+              Angka diukur di browser (JavaScript), jadi nilainya berbeda dengan versi terminal (Go); yang dibandingkan adalah polanya.
+            </p>
+          </div>
+        </div>
+        <div id="hasil-bench" class="mt-4"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="text-center text-secondary small pb-4">
+    Tugas Besar Analisis Kompleksitas Algoritma
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+  <script src="logika.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
